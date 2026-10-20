@@ -59,3 +59,8 @@ for m1 in range(1, 10):
 record = ("dave", 18, "male", "13612341234", "13611112222")
 name, age, gender, *phone_num = record
 print(name, age, gender, phone_num)
+
+# 取年月日
+record = ("Peter", 111, 3.14, (2021, 12, 30))
+*_, (year, month, day) = record
+print(year, month, day)
