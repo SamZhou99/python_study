@@ -1,0 +1,230 @@
+:root {
+  --bg: #0e1117;
+  --panel: #161b26;
+  --panel-2: #1d2432;
+  --line: #262d3d;
+  --txt: #e6e8ee;
+  --txt-dim: #8b93a7;
+  --red: #f5425d;
+  --green: #16c784;
+  --gold: #f0a020;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+
+#app { min-height: 100vh; }
+
+.wrap { max-width: 1560px; margin: 0 auto; padding: 18px 22px 60px; }
+
+/* 顶部 */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
+.brand .sub { color: var(--txt-dim); font-size: 12px; }
+.dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); margin-right: 6px;
+}
+.dot.busy { background: var(--gold); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+
+/* 卡片 */
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 16px 18px;
+}
+.panel + .panel { margin-top: 16px; }
+.panel-title {
+  font-size: 13px; color: var(--txt-dim); letter-spacing: .5px;
+  margin-bottom: 12px; text-transform: uppercase;
+}
+
+/* 指标 */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.metric { background: var(--panel-2); border-radius: 8px; padding: 12px 14px; }
+.metric .k { color: var(--txt-dim); font-size: 12px; margin-bottom: 6px; }
+.metric .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 涨跌色 */
+.up { color: var(--red); }
+.down { color: var(--green); }
+.dim { color: var(--txt-dim); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 表格微调（组件库用 darkAlgorithm，这里只做交易终端风格的收敛） */
+.ant-table { background: transparent !important; }
+.ant-table-thead > tr > th {
+  background: var(--panel-2) !important; color: var(--txt-dim) !important;
+  border-bottom: 1px solid var(--line) !important; font-weight: 500 !important;
+}
+.ant-table-tbody > tr > td { border-bottom: 1px solid var(--line) !important; }
+.ant-table-tbody > tr:hover > td { background: #1f2737 !important; }
+.ant-table-tbody > tr > td { background: transparent; }
+.ant-table-tbody > tr.ant-table-expanded-row > td { background: #141926 !important; }
+.ant-table-cell-fix-left { background: var(--panel) !important; }
+
+/* 连板徽标 */
+.lb {
+  display: inline-block; min-width: 34px; text-align: center;
+  padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 600;
+}
+.lb1 { background: #2a3140; color: #9aa4b8; }
+.lb2 { background: #3d2a12; color: #f0a020; }
+.lb3 { background: #4a2010; color: #fa8c16; }
+.lb4 { background: #4d1414; color: #ff4d4f; }
+.lb5 { background: #5c0f1d; color: #ff7875; }
+
+/* 评分明细条 */
+.bars { display: flex; flex-direction: column; gap: 7px; }
+.bar-row { display: grid; grid-template-columns: 68px 1fr 34px; align-items: center; gap: 10px; font-size: 12px; }
+.bar-track { height: 6px; background: #232a38; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #6b7dff, #8f6bff); }
+
+.empty { text-align: center; color: var(--txt-dim); padding: 48px 0; }
+
+/* 右侧历史 */
+.list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 4px; border-bottom: 1px dashed var(--line); cursor: pointer;
+  font-size: 13px;
+}
+.list-item:hover { color: #6b7dff; }
+.list-item.active { color: #8f6bff; font-weight: 600; }
+
+.tag-mini {
+  font-size: 11px; padding: 1px 6px; border-radius: 3px;
+  background: #232a38; color: var(--txt-dim);
+}
+.hist-mini { background: #3a2a1a; color: #e8a33d; margin-left: 6px; }
+.auto-mini { background: #1b2a3a; color: #6fa8dc; margin-left: 6px; }
+
+/* 数据模式徽标：实时 / 历史回看 */
+.mode-badge {
+  display: inline-block; margin-left: 8px; padding: 1px 7px;
+  border-radius: 4px; font-size: 11px; font-weight: 600; vertical-align: 1px;
+}
+.mode-badge.live { background: #14301f; color: #35d07f; border: 1px solid #1e4a30; }
+.mode-badge.hist { background: #33260f; color: #f0a020; border: 1px solid #4a3512; }
+.mode-badge.auto { background: #12233a; color: #6fa8dc; border: 1px solid #1e3a5a; }
+
+/* 龙虎榜未出时的页面内提示 */
+.auto-tip {
+  margin-bottom: 12px; padding: 9px 13px; font-size: 12.5px; line-height: 1.7;
+  color: #d4a017; background: rgba(212, 160, 23, .08);
+  border: 1px solid rgba(212, 160, 23, .25); border-radius: 7px;
+}
+
+/* 数据模式徽标：实时 / 历史回看 */
+.mode-badge {
+  display: inline-block; margin-left: 8px; padding: 1px 7px;
+  border-radius: 4px; font-size: 11px; font-weight: 600; vertical-align: 1px;
+}
+.mode-badge.live { background: #14301f; color: #35d07f; border: 1px solid #1e4a30; }
+.mode-badge.hist { background: #33260f; color: #f0a020; border: 1px solid #4a3512; }
+
+/* 数据口径提示条 */
+.notes-bar {
+  display: flex; gap: 9px; align-items: flex-start;
+  margin-top: 14px; padding: 10px 14px;
+  background: #1a1a12; border: 1px solid #3d3315; border-left: 3px solid var(--gold);
+  border-radius: 6px; font-size: 12px; color: #d5c08a; line-height: 1.7;
+}
+.notes-mark {
+  flex: none; width: 15px; height: 15px; border-radius: 50%; margin-top: 2px;
+  background: #4a3512; color: var(--gold);
+  font-size: 10px; font-weight: 700; font-style: italic;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* 自绘徽标，避开 antd 浅色 tag 在暗色底上看不清的问题 */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; padding: 2px 9px; border-radius: 5px;
+  background: #232a38; border: 1px solid #2f3748; color: #c9d1e0;
+  line-height: 1.6;
+}
+.chip b { font-weight: 700; }
+/* ---------------- 日线蜡烛图弹窗 ---------------- */
+.stock-link { cursor: pointer; }
+.stock-link > :first-child { transition: color .15s; }
+.stock-link:hover > :first-child { color: #6b7dff; text-decoration: underline; }
+
+.kline-wrap .ant-modal-content { background: var(--panel); }
+.kline-wrap .ant-modal-header {
+  background: transparent; margin-bottom: 12px;
+  border-bottom: 1px solid var(--line); padding-bottom: 10px;
+}
+.kline-wrap .ant-modal-body { padding-top: 4px; }
+
+.kl-head { display: flex; align-items: center; gap: 10px; }
+.kl-name { font-size: 17px; font-weight: 700; color: var(--txt); }
+.kl-code { font-size: 12px; color: var(--txt-dim); letter-spacing: .6px; }
+.kl-chg { font-size: 15px; font-weight: 600; }
+.kl-score { margin-left: auto; font-size: 12px; color: var(--txt-dim); }
+.kl-score b { color: var(--gold); font-size: 15px; margin-left: 2px; }
+
+.kl-toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.kl-tip { font-size: 12px; }
+
+.kl-box {
+  width: 100%; height: 540px;
+  background: #0f131c; border: 1px solid var(--line); border-radius: 6px;
+}
+
+.kl-foot { font-size: 12px; margin-top: 8px; min-height: 18px; }
+
+/* 顶栏「停止等待」：后端卡住或失联时让用户自己脱困 */
+.abort-link {
+  color: #ff9c6e;
+  margin-left: 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-bottom: 1px dashed rgba(255, 156, 110, 0.5);
+}
+.abort-link:hover { color: #ff7a45; }
+
+/* 顶栏数据仓状态：正常灰、建仓中金色、未建仓橙色提醒 */
+.wh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 14px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #8b95a7;
+  background: #161b26;
+  border: 1px solid #232a38;
+  cursor: pointer;
+  transition: all .15s;
+}
+.wh-badge:hover { border-color: #3a4459; color: #c8d1e0; }
+.wh-badge.busy { color: #f0a020; border-color: #4a3512; background: #221a0c; }
+.wh-badge.warn { color: #ff9c6e; border-color: #4a2a18; background: #221410; }
+.wh-badge.stale { color: #f0a020; border-color: #4a3512; }
+.wh-badge.stale .dot { background: #f0a020; }
+.wh-badge .dot { width: 6px; height: 6px; margin: 0; }
+
+/* 历史批次列表：hover 才露出的删除按钮，避免列表显得杂乱 */
+.li-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.li-del {
+  display: none;
+  width: 16px; height: 16px; line-height: 15px;
+  text-align: center; border-radius: 3px;
+  color: #8b93a7; font-size: 15px; text-decoration: none;
+  font-weight: 400;
+}
+.list-item:hover .li-del { display: inline-block; }
+.li-del:hover { background: #3a1f24; color: #f5425d; }
