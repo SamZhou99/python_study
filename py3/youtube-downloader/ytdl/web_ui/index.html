@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube 下载器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff3b4e'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19.2 12 8 5.2z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>YouTube 下载器</h1>
+          <p>粘贴链接 · 选择画质 · 一键保存到本地</p>
+        </div>
+      </div>
+      <div class="env-badges">
+        <span class="badge" id="badge-ytdlp">yt-dlp …</span>
+        <span class="badge" id="badge-ffmpeg"><span class="dot"></span><span>ffmpeg …</span></span>
+        <button class="badge badge-net" id="btn-check-net" type="button" title="点击检测 YouTube 连通性">
+          <span class="dot"></span><span id="net-text">检测网络中…</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 链接输入 -->
+    <section class="card url-card">
+      <div class="card-head">
+        <h2>视频链接</h2>
+        <button class="link-btn" id="btn-clear-urls" type="button">清空</button>
+      </div>
+      <textarea id="urls" rows="3" spellcheck="false"
+        placeholder="粘贴 YouTube 视频或播放列表链接，每行一个，例如：&#10;https://www.youtube.com/watch?v=xxxxxxxxxxx"></textarea>
+      <div class="url-actions">
+        <span class="hint">支持视频、播放列表、多个链接 · 按 ⌘/Ctrl + Enter 快速开始</span>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-info" type="button">查询信息</button>
+          <button class="btn btn-primary" id="btn-start" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+            开始下载
+          </button>
+        </div>
+      </div>
+      <div class="info-panel" id="info-panel" hidden></div>
+    </section>
+
+    <!-- 下载设置 -->
+    <section class="card settings-card">
+      <div class="card-head">
+        <h2>下载设置</h2>
+        <div class="segmented" role="tablist" aria-label="下载类型">
+          <button class="seg-btn active" data-mode="video" type="button">视频</button>
+          <button class="seg-btn" data-mode="audio" type="button">仅音频</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field mode-video">
+          <span class="field-label">画质</span>
+          <select id="quality">
+            <option value="best">最佳画质（自动）</option>
+            <option value="2160p">2160p · 4K</option>
+            <option value="1440p">1440p · 2K</option>
+            <option value="1080p">1080p · 全高清</option>
+            <option value="720p">720p · 高清</option>
+            <option value="480p">480p</option>
+            <option value="360p">360p</option>
+          </select>
+        </label>
+        <label class="field mode-video">
+          <span class="field-label">容器格式</span>
+          <select id="container">
+            <option value="mp4">mp4（兼容性最好）</option>
+            <option value="mkv">mkv</option>
+            <option value="webm">webm</option>
+          </select>
+        </label>
+        <label class="field mode-audio" hidden>
+          <span class="field-label">音频格式</span>
+          <select id="audio-format">
+            <option value="mp3">mp3</option>
+            <option value="m4a">m4a（无损提取）</option>
+            <option value="wav">wav</option>
+            <option value="flac">flac</option>
+            <option value="opus">opus</option>
+          </select>
+        </label>
+        <label class="field mode-audio" hidden>
+          <span class="field-label">音频质量</span>
+          <select id="audio-quality">
+            <option value="0">最佳（推荐）</option>
+            <option value="320">320 kbps</option>
+            <option value="256">256 kbps</option>
+            <option value="192">192 kbps</option>
+            <option value="128">128 kbps</option>
+            <option value="96">96 kbps</option>
+          </select>
+        </label>
+        <label class="field span-2">
+          <span class="field-label">字幕语言（逗号分隔）</span>
+          <input id="sub-langs" type="text" placeholder="zh-Hans,zh-Hant,zh,en">
+        </label>
+      </div>
+
+      <div class="checks-row">
+        <label class="check"><input type="checkbox" id="opt-subs"><span>下载字幕</span></label>
+        <label class="check"><input type="checkbox" id="opt-auto-subs"><span>含自动字幕</span></label>
+        <label class="check"><input type="checkbox" id="opt-embed-subs"><span>字幕嵌入视频</span></label>
+        <span class="checks-sep" aria-hidden="true"></span>
+        <label class="check"><input type="checkbox" id="opt-embed-thumbnail"><span>嵌入封面</span></label>
+        <label class="check"><input type="checkbox" id="opt-embed-metadata"><span>写入元数据</span></label>
+      </div>
+
+      <details class="advanced">
+        <summary>高级设置<span class="summary-hint">代理、Cookies、保存目录、播放列表…</span></summary>
+        <div class="form-grid adv-grid">
+          <label class="field span-2">
+            <span class="field-label">代理地址</span>
+            <input id="proxy" type="text" spellcheck="false"
+              placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:1080（留空则使用系统环境变量）">
+          </label>
+          <label class="field">
+            <span class="field-label">Cookies 来源（浏览器）</span>
+            <select id="cookies-browser">
+              <option value="">不使用</option>
+              <option value="chrome">Chrome</option>
+              <option value="safari">Safari</option>
+              <option value="firefox">Firefox</option>
+              <option value="edge">Edge</option>
+              <option value="brave">Brave</option>
+              <option value="chromium">Chromium</option>
+              <option value="opera">Opera</option>
+              <option value="vivaldi">Vivaldi</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Cookies 文件</span>
+            <input id="cookies-file" type="text" spellcheck="false" placeholder="cookies.txt 路径（可选）">
+          </label>
+          <label class="field">
+            <span class="field-label">保存目录</span>
+            <input id="output-dir" type="text" spellcheck="false" placeholder="留空使用默认目录">
+          </label>
+          <label class="field">
+            <span class="field-label">限速</span>
+            <input id="rate-limit" type="text" spellcheck="false" placeholder="如 2M、500K（留空不限速）">
+          </label>
+          <label class="field">
+            <span class="field-label">分片并发数</span>
+            <input id="fragments" type="number" min="1" max="16" step="1" value="4">
+          </label>
+          <label class="field">
+            <span class="field-label">文件名模板</span>
+            <input id="filename-template" type="text" spellcheck="false" placeholder="留空使用默认：标题 [ID].扩展名">
+          </label>
+          <label class="field">
+            <span class="field-label">播放列表范围</span>
+            <input id="playlist-items" type="text" spellcheck="false" placeholder="如 1-5 或 1,3,7-10（留空下载全部）">
+          </label>
+        </div>
+        <div class="checks-row">
+          <label class="check"><input type="checkbox" id="opt-playlist"><span>下载整个播放列表</span></label>
+          <label class="check"><input type="checkbox" id="opt-archive"><span>跳过已下载（归档记录）</span></label>
+          <label class="check"><input type="checkbox" id="opt-force"><span>覆盖已存在文件</span></label>
+          <button class="btn btn-ghost btn-sm push-right" id="btn-open-folder" type="button">打开下载文件夹</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- 下载队列 -->
+    <section class="card queue-card">
+      <div class="card-head">
+        <div class="queue-title">
+          <h2>下载队列</h2>
+          <span class="queue-counts" id="queue-counts"></span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-finished" type="button">清除已完成</button>
+      </div>
+      <div class="empty" id="queue-empty">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+        </div>
+        <p>还没有下载任务</p>
+        <span>粘贴链接并点击「开始下载」，任务会显示在这里</span>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </section>
+
+    <footer class="footer">本地运行 · 基于 yt-dlp · <span id="footer-version"></span></footer>
+  </main>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

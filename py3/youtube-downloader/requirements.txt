@@ -1,0 +1,7 @@
+# 下载核心
+# [default] 会附带 brotli、certifi、mutagen、pycryptodomex、requests、urllib3、websockets 等推荐依赖
+yt-dlp[default]>=2026.12.12
+
+# 图形界面（本地 Web 服务）
+fastapi>=0.115
+uvicorn>=0.30
